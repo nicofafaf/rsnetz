@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  csrfToken String
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  ip        String
+  email     String
+  createdAt DateTime @default(now())
+
+  @@index([ip, createdAt])
+  @@index([createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ContentText {
+  id    String @id @default(cuid())
+  page  String
+  key   String
+  value String @db.Text
+
+  @@unique([page, key])
+}
+
+model Service {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  excerpt         String    @db.Text
+  body            String    @db.Text
+  imageId         String?
+  image           Media?    @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  metaTitle       String?
+  metaDescription String?   @db.Text
+  sortOrder       Int       @default(0)
+  active          Boolean   @default(true)
+  deletedAt       DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+model Media {
+  id           String      @id @default(cuid())
+  filename     String      @unique
+  originalName String
+  alt          String      @default("")
+  mime         String
+  width        Int         @default(0)
+  height       Int         @default(0)
+  size         Int         @default(0)
+  createdAt    DateTime    @default(now())
+  deletedAt    DateTime?
+  services     Service[]
+  references   Reference[]
+}
+
+model Reference {
+  id        String    @id @default(cuid())
+  project   String
+  location  String    @default("")
+  year      Int?
+  category  String
+  imageId   String?
+  image     Media?    @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  sortOrder Int       @default(0)
+  deletedAt DateTime?
+}
+
+model ContactMessage {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  phone     String    @default("")
+  location  String    @default("")
+  message   String    @db.Text
+  read      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  @@index([createdAt])
+}

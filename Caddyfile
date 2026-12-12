@@ -1,0 +1,31 @@
+{
+	email ramiz.selmani@gmx.de
+	servers {
+		protocols h1 h2
+	}
+}
+
+www.rsnetz.info {
+	redir https://rsnetz.info{uri} permanent
+}
+
+rsnetz.info {
+	encode zstd gzip
+	reverse_proxy app:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 5
+			roll_keep_for 336h
+		}
+		format console
+	}
+}
