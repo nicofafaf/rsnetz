@@ -1717,3 +1717,18 @@
   font-size: 0.8rem;
   color: #ff9d92;
 }
+
+/* SMTP: Testmail direkt aus den Einstellungen */
+.smtp-test {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+@media (max-width: 900px) {
+  .smtp-test .a-btn {
+    width: 100%;
+    min-height: 50px;
+  }
+}

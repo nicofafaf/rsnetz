@@ -3,16 +3,16 @@ import { prisma } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
 import { PasskeyManager } from "@/components/admin/PasskeyManager";
-import { importBackupAction, saveAccountAction, saveSeoAction, saveSmtpAction } from "@/app/admin/actions";
+import { importBackupAction, saveAccountAction, saveSeoAction, saveSmtpAction, testSmtpAction } from "@/app/admin/actions";
 import { deletePasskeyAction } from "@/app/admin/passkey-actions";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ ok?: string; fehler?: string }> };
+type Props = { searchParams: Promise<{ ok?: string; fehler?: string; mail?: string; mailfehler?: string }> };
 
 export default async function SettingsPage({ searchParams }: Props) {
   const session = await requireSession();
-  const { ok, fehler } = await searchParams;
+  const { ok, fehler, mail, mailfehler } = await searchParams;
   const { seo, smtp } = await getSettings();
   const passkeys = await prisma.passkey.findMany({
     where: { userId: session.userId },
@@ -30,6 +30,8 @@ export default async function SettingsPage({ searchParams }: Props) {
 
       {ok ? <div className="notice">Gespeichert.</div> : null}
       {fehler ? <div className="notice notice--error">{fehler}</div> : null}
+      {mail ? <div className="notice">Testmail gesendet. Bitte im Postfach nachsehen.</div> : null}
+      {mailfehler ? <div className="notice notice--error">Testmail nicht gesendet: {mailfehler}</div> : null}
 
       <form action={saveAccountAction}>
         <input type="hidden" name="csrf" value={session.csrfToken} />
@@ -141,7 +143,8 @@ export default async function SettingsPage({ searchParams }: Props) {
             </div>
             <div className="a-field">
               <label htmlFor="pass">Passwort</label>
-              <input id="pass" name="pass" type="password" defaultValue={smtp.pass} autoComplete="new-password" />
+              <input id="pass" name="pass" type="password" autoComplete="new-password" placeholder="gespeichert lassen" />
+              <small>Leer lassen, dann bleibt das gespeicherte Passwort.</small>
             </div>
             <div className="a-field">
               <label htmlFor="from">Absender</label>
@@ -164,6 +167,14 @@ export default async function SettingsPage({ searchParams }: Props) {
             </button>
           </div>
         </div>
+      </form>
+
+      <form action={testSmtpAction} className="smtp-test">
+        <input type="hidden" name="csrf" value={session.csrfToken} />
+        <button className="a-btn" type="submit">
+          Testmail senden
+        </button>
+        <span className="small-note">Nutzt die gespeicherten Werte. Erst speichern, dann testen.</span>
       </form>
 
       <div className="a-card">

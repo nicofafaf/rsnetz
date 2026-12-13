@@ -17,6 +17,7 @@ import {
   type SmtpSettings,
 } from "@/lib/settings";
 import { storeUpload, replaceMediaImage, removeMediaFile, mediaUsage, usageLabels } from "@/lib/media";
+import { sendTestMail } from "@/lib/mail";
 import { ensureSeed } from "@/lib/seed";
 import { fileExists } from "@/lib/media";
 
@@ -150,17 +151,28 @@ export async function saveSeoAction(formData: FormData) {
 
 export async function saveSmtpAction(formData: FormData) {
   await requireAdminAction(formData);
+  const current = (await getSettings()).smtp;
+  const pass = String(formData.get("pass") ?? "");
   const smtp: SmtpSettings = {
     host: str(formData, "host"),
     port: num(formData, "port", DEFAULT_SMTP.port),
     secure: formData.get("secure") === "on",
     user: str(formData, "user"),
-    pass: String(formData.get("pass") ?? ""),
+    // Leeres Feld heißt: gespeichertes Passwort behalten.
+    pass: pass === "" ? current.pass : pass,
     from: str(formData, "from"),
     to: str(formData, "to"),
   };
   await saveSetting("smtp", smtp);
   redirect("/admin/einstellungen?ok=1");
+}
+
+export async function testSmtpAction(formData: FormData) {
+  await requireAdminAction(formData);
+  const result = await sendTestMail();
+  if (result.ok) redirect("/admin/einstellungen?mail=1");
+  const text = (result.error ?? "Versand fehlgeschlagen.").slice(0, 300);
+  redirect(`/admin/einstellungen?mailfehler=${encodeURIComponent(text)}`);
 }
 
 export async function saveAccountAction(formData: FormData) {
