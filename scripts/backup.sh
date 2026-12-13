@@ -39,6 +39,24 @@ if ! docker run --rm \
 fi
 log "Uploads gesichert: $(basename "$UP_FILE") ($(du -h "$UP_FILE" | cut -f1))"
 
+# Optional: Kopie an einen zweiten Ort. Zwei Wege:
+#   RCLONE_REMOTE=remote:rsnetz-backups   (rclone muss installiert sein)
+#   OFFSITE_CMD=/pfad/zum/skript.sh       (bekommt Dump und Uploads als $1 und $2)
+# Schlägt die Kopie fehl, bleibt das lokale Backup gültig und das Skript endet mit Fehler.
+if [ -n "${RCLONE_REMOTE:-}" ]; then
+  if ! rclone copy "$DB_FILE" "$RCLONE_REMOTE" 2>>"$LOG" || ! rclone copy "$UP_FILE" "$RCLONE_REMOTE" 2>>"$LOG"; then
+    log "FEHLER: Kopie an den zweiten Ort fehlgeschlagen (rclone). Lokales Backup ist gültig."
+    exit 1
+  fi
+  log "Off-Site-Kopie fertig: $RCLONE_REMOTE"
+elif [ -n "${OFFSITE_CMD:-}" ]; then
+  if ! "$OFFSITE_CMD" "$DB_FILE" "$UP_FILE" 2>>"$LOG"; then
+    log "FEHLER: Kopie an den zweiten Ort fehlgeschlagen (OFFSITE_CMD). Lokales Backup ist gültig."
+    exit 1
+  fi
+  log "Off-Site-Kopie fertig: $OFFSITE_CMD"
+fi
+
 # 14 Tage aufbewahren
 find "$DIR" -type f -name '*.gz' -mtime +14 -delete
 log "Backup fertig: $STAMP"
