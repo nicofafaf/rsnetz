@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
 import { PasskeyManager } from "@/components/admin/PasskeyManager";
+import { PushManager } from "@/components/admin/PushManager";
 import { importBackupAction, saveAccountAction, saveSeoAction, saveSmtpAction, testSmtpAction } from "@/app/admin/actions";
 import { deletePasskeyAction } from "@/app/admin/passkey-actions";
 
@@ -95,6 +96,8 @@ export default async function SettingsPage({ searchParams }: Props) {
 
         <PasskeyManager />
       </div>
+
+      <PushManager />
 
       <form action={saveSeoAction}>
         <input type="hidden" name="csrf" value={session.csrfToken} />

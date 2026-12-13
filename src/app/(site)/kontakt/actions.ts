@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/db";
 import { sendContactMail } from "@/lib/mail";
+import { sendPushToAll } from "@/lib/push";
 
 export type ContactState = {
   ok: boolean;
@@ -48,5 +49,14 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
   }
 
   await sendContactMail({ name, email, phone, location, message });
+  try {
+    await sendPushToAll({
+      title: "Neue Anfrage",
+      body: `${name}${location ? ` (${location})` : ""}: ${message.slice(0, 120)}`,
+      url: "/admin/nachrichten",
+    });
+  } catch {
+    /* Push ist optional; Anfrage bleibt gespeichert. */
+  }
   return { ok: true };
 }
