@@ -73,7 +73,7 @@ export default async function TextsPage({ searchParams }: Props) {
           </div>
         ))}
 
-        <div className="a-actions">
+        <div className="a-actions a-actions--sticky">
           <button className="a-btn a-btn--primary" type="submit">
             Speichern
           </button>

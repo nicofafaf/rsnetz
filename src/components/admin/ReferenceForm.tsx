@@ -54,7 +54,7 @@ export function ReferenceForm({
 
         <MediaPicker media={media} selected={reference?.imageId ?? null} current={reference?.image ?? null} />
 
-        <div className="a-actions">
+        <div className="a-actions a-actions--sticky">
           <button className="a-btn a-btn--primary" type="submit">
             Speichern
           </button>

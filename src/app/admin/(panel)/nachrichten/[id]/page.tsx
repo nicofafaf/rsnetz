@@ -7,11 +7,12 @@ import { deleteMessageAction, toggleMessageAction } from "@/app/admin/actions";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string }> };
 
-export default async function MessageDetailPage({ params }: Props) {
+export default async function MessageDetailPage({ params, searchParams }: Props) {
   const session = await requireSession();
   const { id } = await params;
+  const { ok } = await searchParams;
   const message = await prisma.contactMessage.findUnique({ where: { id } });
   if (!message || message.deletedAt) notFound();
 
@@ -28,6 +29,8 @@ export default async function MessageDetailPage({ params }: Props) {
           </Link>
         </div>
       </div>
+
+      {ok ? <div className="notice">Gespeichert.</div> : null}
 
       <div className="a-card">
         <div className="a-grid-2">
@@ -53,19 +56,17 @@ export default async function MessageDetailPage({ params }: Props) {
 
         <div className="a-field">
           <label>Nachricht</label>
-          <div style={{ whiteSpace: "pre-wrap", background: "#fafafa", border: "1px solid #e1e4e7", padding: 16 }}>
-            {message.message}
-          </div>
+          <div className="msg-body">{message.message}</div>
         </div>
 
-        <div className="a-actions">
+        <div className="a-actions a-actions--sticky">
           <a className="a-btn a-btn--primary" href={`mailto:${message.email}?subject=${encodeURIComponent("Ihre Anfrage an RS Netzmontagen")}`}>
             Antworten
           </a>
           <form action={toggleMessageAction}>
             <input type="hidden" name="csrf" value={session.csrfToken} />
             <input type="hidden" name="id" value={message.id} />
-            <input type="hidden" name="back" value={`/admin/nachrichten/${message.id}`} />
+                                <input type="hidden" name="back" value={`/admin/nachrichten/${message.id}?ok=1`} />
             <button className="a-btn" type="submit">
               {message.read ? "Als ungelesen" : "Als gelesen"}
             </button>

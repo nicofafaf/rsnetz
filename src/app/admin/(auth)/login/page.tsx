@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: Props) {
             <label htmlFor="password">Passwort</label>
             <input id="password" name="password" type="password" required autoComplete="current-password" />
           </div>
-          <button className="a-btn a-btn--primary" type="submit" style={{ width: "100%", minHeight: 44 }}>
+          <button className="a-btn a-btn--primary" type="submit" style={{ width: "100%", minHeight: 50 }}>
             Anmelden
           </button>
         </form>

@@ -1,16 +1,28 @@
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import "../admin.css";
 import { adminExists, requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { PwaSetup } from "@/components/admin/PwaSetup";
 import { logoutAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Verwaltung",
+  applicationName: "RS Netzmontagen",
   robots: { index: false, follow: false },
+  icons: { icon: "/icons/icon-192.png", apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "RS Verwaltung" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0C0C0D",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -22,6 +34,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   return (
     <div className="admin-body">
+      <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
+      <PwaSetup />
       <div className="admin-shell">
         <aside className="admin-side">
           <Link className="admin-brand" href="/admin">

@@ -63,7 +63,7 @@ export function ServiceForm({
 
         <MediaPicker media={media} selected={service?.imageId ?? null} current={service?.image ?? null} />
 
-        <div className="a-actions">
+        <div className="a-actions a-actions--sticky">
           <button className="a-btn a-btn--primary" type="submit">
             Speichern
           </button>

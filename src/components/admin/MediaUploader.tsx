@@ -30,6 +30,7 @@ function SubmitButton({ count }: { count: number }) {
 
 export function MediaUploader({ csrf }: { csrf: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -106,9 +107,27 @@ export function MediaUploader({ csrf }: { csrf: string }) {
         />
         <label htmlFor="files" className="upload-drop__label">
           <strong>Bilder hierher ziehen</strong>
-          <span>oder antippen und vom Handy auswählen</span>
+          <span>oder antippen und aus der Galerie wählen</span>
           <small>JPEG, PNG, WebP oder AVIF · maximal 15 MB je Bild · mehrere Bilder möglich</small>
         </label>
+      </div>
+
+      <div className="upload-tools">
+        <button type="button" className="a-btn" onClick={() => cameraRef.current?.click()}>
+          Foto aufnehmen
+        </button>
+        <span className="small-note">Oder mehrere Bilder aus der Galerie wählen.</span>
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          style={{ display: "none" }}
+          onChange={(event) => {
+            accept(event.currentTarget.files);
+            event.currentTarget.value = "";
+          }}
+        />
       </div>
 
       {problem ? <div className="notice notice--error">{problem}</div> : null}
