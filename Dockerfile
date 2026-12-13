@@ -24,7 +24,7 @@ ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends gosu \
+  && apt-get install -y --no-install-recommends gosu openssl \
   && rm -rf /var/lib/apt/lists/* \
   && groupadd -r nextjs && useradd -r -g nextjs -d /app nextjs
 
