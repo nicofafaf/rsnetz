@@ -483,9 +483,91 @@
 }
 
 /* Media */
+.upload-drop {
+  position: relative;
+  border: 2px dashed var(--line-strong);
+  background: #fafbfb;
+  padding: 26px 18px;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  margin-bottom: 14px;
+}
+.upload-drop.is-dragging {
+  border-color: var(--accent);
+  background: #f1fbf3;
+}
+.upload-drop__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-drop__label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  pointer-events: none;
+}
+.upload-drop__label strong {
+  font-size: 1rem;
+}
+.upload-drop__label span {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.upload-drop__label small {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.upload-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e1e4e7;
+  background: #fff;
+  padding: 8px 10px;
+}
+.upload-item img {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  background: #f3f4f5;
+  flex: none;
+}
+.upload-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.upload-item__name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.upload-item__meta {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.upload-options {
+  margin-top: 4px;
+}
 .media-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 14px;
 }
 .media-item {
@@ -495,6 +577,7 @@
   flex-direction: column;
 }
 .media-item__img {
+  display: block;
   position: relative;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -518,10 +601,90 @@
   min-height: 34px;
   font-size: 0.82rem;
 }
+.media-item__name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .media-item__meta {
   font-size: 0.72rem;
   color: var(--muted);
   word-break: break-word;
+}
+.media-item__usage {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #27652a;
+  background: #e8f3e8;
+  border-left: 3px solid var(--accent);
+  padding: 6px 8px;
+}
+
+/* Bild-Auswahl */
+.a-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.a-pick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  border: 2px solid #e1e4e7;
+  background: #fff;
+  padding: 4px;
+  transition: border-color 0.15s ease;
+}
+.a-pick:hover {
+  border-color: var(--line-strong);
+}
+.a-pick:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(47, 193, 78, 0.25);
+}
+.a-pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.a-pick input:focus-visible + .a-pick__img {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.a-pick__img {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f3f4f5;
+}
+.a-pick__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.a-pick__img--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.a-pick__label {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 .media-item__actions {
   display: flex;
@@ -642,8 +805,9 @@
   }
   .admin-nav {
     flex-direction: row;
+    flex-wrap: wrap;
     padding: 0;
-    gap: 2px;
+    gap: 2px 4px;
   }
   .admin-nav a {
     border-left: 0;
@@ -677,5 +841,15 @@
   }
   .admin-head h1 {
     font-size: 1.35rem;
+  }
+  .upload-item {
+    flex-wrap: wrap;
+  }
+  .upload-item .a-btn {
+    min-height: 40px;
+  }
+  .a-picker {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    max-height: none;
   }
 }

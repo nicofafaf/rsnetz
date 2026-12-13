@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   experimental: {
     serverActions: {
+      bodySizeLimit: "25mb",
       allowedOrigins: (process.env.ALLOWED_ORIGINS ?? "")
         .split(",")
         .map((origin) => origin.trim())

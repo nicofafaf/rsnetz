@@ -89,6 +89,45 @@ export async function removeMediaFile(filename: string) {
   if (target) await fs.rm(target, { force: true });
 }
 
+export type MediaUsage = {
+  design: string[];
+  services: string[];
+  references: string[];
+};
+
+function designRefs(value: unknown, id: string): string[] {
+  const design = value as { heroImageId?: string | null; logoId?: string | null } | null;
+  const out: string[] = [];
+  if (design?.heroImageId === id) out.push("Hero-Bild");
+  if (design?.logoId === id) out.push("Logo");
+  return out;
+}
+
+export function usageLabels(usage: MediaUsage): string[] {
+  return [
+    ...usage.design,
+    ...usage.services.map((title) => `Leistung „${title}“`),
+    ...usage.references.map((project) => `Referenz „${project}“`),
+  ];
+}
+
+export async function mediaUsage(id: string): Promise<MediaUsage> {
+  const [services, references, designRow] = await Promise.all([
+    prisma.service.findMany({ where: { imageId: id }, select: { title: true } }),
+    prisma.reference.findMany({ where: { imageId: id }, select: { project: true } }),
+    prisma.setting.findUnique({ where: { key: "design" } }),
+  ]);
+  return {
+    design: designRefs(designRow?.value, id),
+    services: services.map((item) => item.title),
+    references: references.map((item) => item.project),
+  };
+}
+
+export function usageFromDesign(value: unknown, id: string): string[] {
+  return designRefs(value, id);
+}
+
 export async function fileExists(filename: string): Promise<boolean> {
   const target = mediaPath(filename);
   if (!target) return false;

@@ -16,7 +16,7 @@ import {
   type SeoSettings,
   type SmtpSettings,
 } from "@/lib/settings";
-import { storeUpload, replaceMediaImage, removeMediaFile } from "@/lib/media";
+import { storeUpload, replaceMediaImage, removeMediaFile, mediaUsage, usageLabels } from "@/lib/media";
 import { ensureSeed } from "@/lib/seed";
 import { fileExists } from "@/lib/media";
 
@@ -313,15 +313,22 @@ export async function uploadMediaAction(formData: FormData) {
   const files = formData.getAll("files").filter((file): file is File => file instanceof File && file.size > 0);
   if (!files.length) redirect("/admin/bilder?fehler=Keine+Datei+ausgew%C3%A4hlt.");
   const alt = str(formData, "alt");
-  try {
-    for (const file of files) {
-      await storeUpload(file, alt);
+  const errors: string[] = [];
+  let created = 0;
+  for (const file of files) {
+    try {
+      await storeUpload(file, alt || file.name.replace(/\.[a-z0-9]+$/i, ""));
+      created += 1;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Upload fehlgeschlagen.";
+      errors.push(`${file.name}: ${message}`);
     }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Upload fehlgeschlagen.";
-    redirect(`/admin/bilder?fehler=${encodeURIComponent(message)}`);
   }
   refresh();
+  if (errors.length) {
+    const prefix = created ? `${created} Bild(er) gespeichert. ` : "";
+    redirect(`/admin/bilder?fehler=${encodeURIComponent(prefix + errors.join(" "))}`);
+  }
   redirect("/admin/bilder?ok=1");
 }
 
@@ -347,6 +354,14 @@ export async function updateMediaAction(formData: FormData) {
 export async function deleteMediaAction(formData: FormData) {
   await requireAdminAction(formData);
   const id = str(formData, "id");
+  const labels = usageLabels(await mediaUsage(id));
+  if (labels.length) {
+    redirect(
+      `/admin/bilder?fehler=${encodeURIComponent(
+        `Dieses Bild wird noch verwendet (${labels.join(", ")}). Bitte dort entfernen oder das Bild ersetzen.`,
+      )}`,
+    );
+  }
   await prisma.$transaction([
     prisma.service.updateMany({ where: { imageId: id }, data: { imageId: null } }),
     prisma.reference.updateMany({ where: { imageId: id }, data: { imageId: null } }),
