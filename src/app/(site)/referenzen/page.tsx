@@ -1,4 +1,3 @@
-import { Reveal } from "@/components/site/Reveal";
 import { ReferenceGallery } from "@/components/site/ReferenceGallery";
 import { getSiteData } from "@/lib/public";
 import { pageMetadata } from "@/lib/page-meta";
@@ -40,18 +39,8 @@ export default async function ReferencesPage() {
         </div>
       </section>
 
-      <section id="referenzen" className="relative scroll-mt-20 bg-steel py-24 sm:py-32">
+      <section id="referenzen" className="relative scroll-mt-20 bg-steel pb-24 pt-0 sm:pb-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <Reveal className="max-w-2xl">
-            <span className="eyebrow inline-block text-[0.6rem]">{t("referenzen", "section.kicker")}</span>
-            <h2 className="mt-4 font-display text-4xl font-semibold uppercase leading-[0.95] text-bone sm:text-5xl md:text-6xl">
-              {t("referenzen", "section.title")}{" "}
-              <span className="text-accent">{t("referenzen", "section.titleAccent")}</span>
-            </h2>
-            <p className="mt-4 max-w-md text-sm font-light leading-relaxed text-ash">
-              {t("referenzen", "section.text")}
-            </p>
-          </Reveal>
           <ReferenceGallery
             items={items}
             allLabel={t("referenzen", "filter.all")}

@@ -3,6 +3,7 @@ import { ContactForm } from "./ContactForm";
 import type { ContactSettings } from "@/lib/settings";
 
 type Props = {
+  showIntro?: boolean;
   kicker: string;
   title: string;
   titleAccent: string;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function ContactSection({
+  showIntro = true,
   kicker,
   title,
   titleAccent,
@@ -36,15 +38,17 @@ export function ContactSection({
       <div className="mesh-bg absolute inset-0 opacity-20" />
       <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-2">
         <div>
-          <div className="max-w-2xl">
-            <span className="eyebrow inline-block text-[0.6rem]">{kicker}</span>
-            <h2 className="mt-4 font-display text-4xl font-semibold uppercase leading-[0.95] text-bone sm:text-5xl md:text-6xl">
-              {title} <span className="text-accent">{titleAccent}</span>
-            </h2>
-            <p className="mt-4 max-w-md text-sm font-light leading-relaxed text-ash">{text}</p>
-          </div>
+          {showIntro ? (
+            <div className="max-w-2xl">
+              <span className="eyebrow inline-block text-[0.6rem]">{kicker}</span>
+              <h2 className="mt-4 font-display text-4xl font-semibold uppercase leading-[0.95] text-bone sm:text-5xl md:text-6xl">
+                {title} <span className="text-accent">{titleAccent}</span>
+              </h2>
+              <p className="mt-4 max-w-md text-sm font-light leading-relaxed text-ash">{text}</p>
+            </div>
+          ) : null}
 
-          <div className="mt-10 space-y-5">
+          <div className={`${showIntro ? "mt-10 " : ""}space-y-5`}>
             <div className="flex items-center gap-4">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-mist">
                 <Icon name="phone" size={18} className="text-accent" />

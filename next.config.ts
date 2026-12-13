@@ -19,7 +19,10 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async redirects() {
-    return [{ source: "/ueber-uns", destination: "/uber-uns", permanent: true }];
+    return [
+      { source: "/ueber-uns", destination: "/uber-uns", permanent: true },
+      { source: "/favicon.ico", destination: "/icon.png", permanent: true },
+    ];
   },
   async headers() {
     return [

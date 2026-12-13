@@ -5,7 +5,7 @@ UPLOAD_DIR="${UPLOAD_DIR:-/data/uploads}"
 
 if [ -n "$DATABASE_URL" ]; then
   echo "Datenbank-Migrationen werden angewendet ..."
-  ./node_modules/.bin/prisma migrate deploy --schema ./prisma/schema.prisma
+  node ./node_modules/prisma/build/index.js migrate deploy --schema ./prisma/schema.prisma
 fi
 
 mkdir -p "$UPLOAD_DIR"

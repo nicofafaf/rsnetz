@@ -29,6 +29,7 @@ export default async function ContactPage() {
       </section>
 
       <ContactSection
+        showIntro={false}
         kicker={t("kontakt", "hero.kicker")}
         title={t("kontakt", "hero.title")}
         titleAccent={t("kontakt", "hero.titleAccent")}

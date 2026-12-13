@@ -105,7 +105,7 @@ export function Footer({ contact, logo }: { contact: ContactSettings; logo: Medi
           <p>
             © {year} {contact.company}. Alle Rechte vorbehalten.
           </p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:justify-end">
             <Link className="transition-colors hover:text-bone" href="/impressum">
               Impressum
             </Link>
@@ -113,7 +113,10 @@ export function Footer({ contact, logo }: { contact: ContactSettings; logo: Medi
               Datenschutz
             </Link>
             <CookieSettingsButton />
-            <Link className="text-ash/40 transition-colors hover:text-accent" href="/admin/login">
+            <Link
+              className="inline-flex min-h-[44px] items-center border border-mist px-4 font-mono text-xs uppercase tracking-[0.15em] text-bone transition-colors hover:border-accent hover:text-accent"
+              href="/admin"
+            >
               Admin
             </Link>
           </div>
