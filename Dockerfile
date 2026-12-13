@@ -2,6 +2,9 @@
 FROM node:22-bookworm-slim AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
 
 # ---------- Abhängigkeiten ----------
 FROM base AS deps
@@ -24,7 +27,7 @@ ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends gosu openssl \
+  && apt-get install -y --no-install-recommends gosu \
   && rm -rf /var/lib/apt/lists/* \
   && groupadd -r nextjs && useradd -r -g nextjs -d /app nextjs
 
