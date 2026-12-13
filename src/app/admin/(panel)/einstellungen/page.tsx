@@ -1,6 +1,10 @@
 import { requireSession } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { formatDateTime } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
+import { PasskeyManager } from "@/components/admin/PasskeyManager";
 import { importBackupAction, saveAccountAction, saveSeoAction, saveSmtpAction } from "@/app/admin/actions";
+import { deletePasskeyAction } from "@/app/admin/passkey-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +14,10 @@ export default async function SettingsPage({ searchParams }: Props) {
   const session = await requireSession();
   const { ok, fehler } = await searchParams;
   const { seo, smtp } = await getSettings();
+  const passkeys = await prisma.passkey.findMany({
+    where: { userId: session.userId },
+    orderBy: { createdAt: "asc" },
+  });
 
   return (
     <>
@@ -51,6 +59,40 @@ export default async function SettingsPage({ searchParams }: Props) {
           </div>
         </div>
       </form>
+
+      <div className="a-card">
+        <div className="a-card__head">
+          <h2>Passkeys</h2>
+          <span className="small-note">Face ID, Fingerabdruck oder Windows Hello</span>
+        </div>
+
+        {passkeys.length ? (
+          <ul className="passkey-list">
+            {passkeys.map((item) => (
+              <li className="passkey-row" key={item.id}>
+                <div className="passkey-row__body">
+                  <strong>{item.deviceName}</strong>
+                  <span className="small-note">
+                    Angelegt {formatDateTime(item.createdAt)}
+                    {item.lastUsedAt ? ` · zuletzt ${formatDateTime(item.lastUsedAt)}` : " · noch nicht benutzt"}
+                  </span>
+                </div>
+                <form action={deletePasskeyAction}>
+                  <input type="hidden" name="csrf" value={session.csrfToken} />
+                  <input type="hidden" name="id" value={item.id} />
+                  <button className="a-btn a-btn--sm a-btn--danger" type="submit">
+                    Entfernen
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="small-note">Noch kein Passkey. Das Passwort funktioniert weiter.</p>
+        )}
+
+        <PasskeyManager />
+      </div>
 
       <form action={saveSeoAction}>
         <input type="hidden" name="csrf" value={session.csrfToken} />

@@ -60,7 +60,15 @@ export default async function DashboardPage() {
       <div className="admin-head">
         <div>
           <h1>Übersicht</h1>
-          <p>{unread > 0 ? `${unread} neue Anfrage${unread === 1 ? "" : "n"}` : "Alles gelesen"}</p>
+          <p>
+            {unread > 0 ? (
+              <Link className="a-link" href="/admin/nachrichten?status=neu">
+                {unread} neue Anfrage{unread === 1 ? "" : "n"} – jetzt ansehen
+              </Link>
+            ) : (
+              "Alles gelesen"
+            )}
+          </p>
         </div>
         <Link className="a-link" href="/" target="_blank" rel="noopener">
           Website ↗

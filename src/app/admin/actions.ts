@@ -66,7 +66,7 @@ export async function setupAction(formData: FormData) {
 export async function loginAction(formData: FormData) {
   const email = str(formData, "email");
   const password = String(formData.get("password") ?? "");
-  const result = await login(email, password);
+  const result = await login(email, password, formData.get("remember") === "on");
   if (result.error) redirect(`/admin/login?fehler=${encodeURIComponent(result.error)}`);
   redirect("/admin");
 }
@@ -397,9 +397,34 @@ export async function toggleMessageAction(formData: FormData) {
   const id = str(formData, "id");
   const message = await prisma.contactMessage.findUnique({ where: { id } });
   if (message) {
-    await prisma.contactMessage.update({ where: { id }, data: { read: !message.read } });
+    const read = !message.read;
+    await prisma.contactMessage.update({
+      where: { id },
+      data: { read, status: read && message.status === "neu" ? "arbeit" : !read ? "neu" : message.status },
+    });
   }
   redirect(str(formData, "back") || "/admin/nachrichten");
+}
+
+const MESSAGE_STATUS = new Set(["neu", "arbeit", "erledigt"]);
+
+export async function saveMessageAction(formData: FormData) {
+  await requireAdminAction(formData);
+  const id = str(formData, "id");
+  const status = MESSAGE_STATUS.has(str(formData, "status")) ? str(formData, "status") : "neu";
+  const note = String(formData.get("note") ?? "").slice(0, 4000);
+  await prisma.contactMessage.update({
+    where: { id },
+    data: { status, note, read: status !== "neu" },
+  });
+  redirect(str(formData, "back") || `/admin/nachrichten/${id}?ok=1`);
+}
+
+export async function markMessageDoneAction(formData: FormData) {
+  await requireAdminAction(formData);
+  const id = str(formData, "id");
+  await prisma.contactMessage.update({ where: { id }, data: { status: "erledigt", read: true } });
+  redirect(str(formData, "back") || "/admin/nachrichten?ok=1");
 }
 
 export async function deleteMessageAction(formData: FormData) {

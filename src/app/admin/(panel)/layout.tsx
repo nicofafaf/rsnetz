@@ -6,6 +6,7 @@ import { adminExists, requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { PwaSetup } from "@/components/admin/PwaSetup";
+import { BadgeSync } from "@/components/admin/BadgeSync";
 import { logoutAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="admin-body">
       <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
       <PwaSetup />
+      <BadgeSync />
       <div className="admin-shell">
         <aside className="admin-side">
           <Link className="admin-brand" href="/admin">

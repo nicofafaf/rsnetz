@@ -8,11 +8,38 @@ datasource db {
 }
 
 model AdminUser {
-  id           String    @id @default(cuid())
-  email        String    @unique
+  id           String     @id @default(cuid())
+  email        String     @unique
   passwordHash String
-  createdAt    DateTime  @default(now())
+  createdAt    DateTime   @default(now())
   sessions     Session[]
+  passkeys     Passkey[]
+}
+
+model Passkey {
+  id           String    @id @default(cuid())
+  userId       String
+  user         AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String    @unique
+  publicKey    String    @db.Text
+  counter      Int       @default(0)
+  transports   String    @default("")
+  deviceName   String    @default("Gerät")
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([userId])
+}
+
+model WebAuthnChallenge {
+  id        String   @id @default(cuid())
+  challenge String   @unique
+  kind      String
+  userId    String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
 }
 
 model Session {
@@ -103,8 +130,11 @@ model ContactMessage {
   location  String    @default("")
   message   String    @db.Text
   read      Boolean   @default(false)
+  status    String    @default("neu")
+  note      String    @default("") @db.Text
   createdAt DateTime  @default(now())
   deletedAt DateTime?
 
   @@index([createdAt])
+  @@index([status])
 }

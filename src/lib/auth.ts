@@ -94,7 +94,7 @@ export async function clearLoginAttempts(ip: string) {
   await prisma.loginAttempt.deleteMany({ where: { ip } });
 }
 
-export async function login(email: string, password: string) {
+export async function login(email: string, password: string, remember = true) {
   const ip = await getClientIp();
   const status = await rateLimitStatus(ip, email);
   if (status.blocked) {
@@ -107,14 +107,15 @@ export async function login(email: string, password: string) {
     return { error: "E-Mail oder Passwort ist falsch." };
   }
   await clearLoginAttempts(ip);
-  await startSession(user.id);
+  await startSession(user.id, remember);
   return { error: null };
 }
 
-export async function startSession(userId: string) {
+export async function startSession(userId: string, remember = true) {
   const raw = randomBytes(32).toString("base64url");
   const csrfToken = randomBytes(24).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const ttl = remember ? SESSION_DAYS * 24 * 60 * 60 * 1000 : 12 * 60 * 60 * 1000;
+  const expiresAt = new Date(Date.now() + ttl);
   await prisma.session.create({
     data: { tokenHash: sha256(raw), csrfToken, userId, expiresAt },
   });
@@ -124,7 +125,7 @@ export async function startSession(userId: string) {
     sameSite: "lax",
     secure: siteIsHttps(),
     path: "/",
-    expires: expiresAt,
+    ...(remember ? { expires: expiresAt } : {}),
   });
 }
 

@@ -24,8 +24,13 @@ export function mediaPath(filename: string): string | null {
 
 export async function storeUpload(file: File, alt = ""): Promise<Media> {
   const buffer = Buffer.from(await file.arrayBuffer());
+  return storeImageBuffer(buffer, alt, file.name || "upload");
+}
+
+export async function storeImageBuffer(buffer: Buffer, alt: string, originalName: string): Promise<Media> {
+  if (!buffer.length) throw new Error("Die Datei ist leer.");
   if (buffer.length > MAX_UPLOAD_BYTES) throw new Error("Das Bild ist größer als 15 MB.");
-  return writeImage(buffer, alt, file.name || "upload");
+  return writeImage(buffer, alt, originalName || "upload");
 }
 
 async function writeImage(buffer: Buffer, alt: string, originalName: string): Promise<Media> {

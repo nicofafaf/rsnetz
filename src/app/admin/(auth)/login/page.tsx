@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { adminExists, getSession } from "@/lib/auth";
+import { PasskeyLoginButton } from "@/components/admin/PasskeyLoginButton";
 import { loginAction } from "../../actions";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ export default async function LoginPage({ searchParams }: Props) {
 
         {fehler ? <div className="notice notice--error">{fehler}</div> : null}
 
+        <PasskeyLoginButton />
+
         <form action={loginAction}>
           <div className="a-field">
             <label htmlFor="email">E-Mail</label>
@@ -31,6 +34,12 @@ export default async function LoginPage({ searchParams }: Props) {
           <div className="a-field">
             <label htmlFor="password">Passwort</label>
             <input id="password" name="password" type="password" required autoComplete="current-password" />
+          </div>
+          <div className="a-field">
+            <label className="a-check">
+              <input type="checkbox" name="remember" defaultChecked />
+              <span>Angemeldet bleiben (30 Tage)</span>
+            </label>
           </div>
           <button className="a-btn a-btn--primary" type="submit" style={{ width: "100%", minHeight: 50 }}>
             Anmelden
