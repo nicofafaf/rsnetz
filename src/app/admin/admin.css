@@ -1732,3 +1732,61 @@
     min-height: 50px;
   }
 }
+
+/* Installations-Hinweis (nur Handy, nur solange nicht installiert) */
+.install-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  padding: 12px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: rgba(12, 12, 13, 0.55);
+}
+.install-hint__card {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  background: #fff;
+  border: 1px solid #e1e4e7;
+  box-shadow: 0 -6px 30px rgba(12, 12, 13, 0.28);
+  padding: 20px 20px 18px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.install-hint__card h2 {
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+  padding-right: 32px;
+}
+.install-hint__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+.install-hint__steps {
+  margin: 14px 0 18px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.install-hint__steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
