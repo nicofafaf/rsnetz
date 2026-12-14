@@ -14,20 +14,28 @@ export function InstallHint() {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (navigator as unknown as { standalone?: boolean }).standalone === true;
-    if (standalone) return;
 
     const ios =
       /iPad|iPhone|iPod/.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const android = /Android/.test(ua);
-    if (!ios && !android) return;
+    const current: Device | null = ios ? "ios" : android ? "android" : null;
+
+    function open() {
+      if (current) setDevice(current);
+    }
+    window.addEventListener("rs-install-hint", open);
+
+    if (standalone || !current) {
+      return () => window.removeEventListener("rs-install-hint", open);
+    }
 
     try {
-      if (localStorage.getItem(KEY) === "1") return;
+      if (localStorage.getItem(KEY) !== "1") setDevice(current);
     } catch {
-      /* Ohne Speicher trotzdem zeigen. */
+      setDevice(current);
     }
-    setDevice(ios ? "ios" : "android");
+    return () => window.removeEventListener("rs-install-hint", open);
   }, []);
 
   useEffect(() => {

@@ -7,6 +7,15 @@ type Status = "loading" | "unsupported" | "denied" | "disabled" | "enabled" | "e
 export function PushManager() {
   const [status, setStatus] = useState<Status>("loading");
   const [message, setMessage] = useState("");
+  const [iosInBrowser, setIosInBrowser] = useState(false);
+
+  useEffect(() => {
+    const ios =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia("(display-mode: standalone)").matches;
+    setIosInBrowser(ios && !standalone);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -122,7 +131,22 @@ export function PushManager() {
         <small className="small-note">Benachrichtigungen sind im Browser blockiert. Bitte in den Einstellungen des Browsers/Geräts erlauben.</small>
       ) : null}
       {status === "unsupported" ? (
-        <small className="small-note">Dieser Browser unterstützt keine Push-Benachrichtigungen.</small>
+        <small className="small-note">
+          {iosInBrowser
+            ? "In Safari geht das nicht. Bitte die Verwaltung zuerst zum Home-Bildschirm hinzufügen und über das neue Symbol öffnen."
+            : "Dieser Browser unterstützt keine Push-Benachrichtigungen."}
+        </small>
+      ) : null}
+      {iosInBrowser ? (
+        <div className="a-actions">
+          <button
+            className="a-btn a-btn--sm"
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("rs-install-hint"))}
+          >
+            Anleitung anzeigen
+          </button>
+        </div>
       ) : null}
     </div>
   );
