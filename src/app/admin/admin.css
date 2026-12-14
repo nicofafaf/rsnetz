@@ -1757,6 +1757,14 @@
   max-height: 80vh;
   overflow-y: auto;
 }
+.install-hint__card,
+.install-hint__card h2,
+.install-hint__card strong {
+  color: #1d242b;
+}
+.install-hint__card .small-note {
+  color: #5b6570;
+}
 .install-hint__card h2 {
   font-size: 1.02rem;
   letter-spacing: -0.01em;
@@ -1776,7 +1784,7 @@
   border: 0;
   font-size: 24px;
   line-height: 1;
-  color: var(--muted);
+  color: #5b6570;
   cursor: pointer;
 }
 .install-hint__steps {
